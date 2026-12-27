@@ -60,30 +60,9 @@ impl Clone for jvalue {
 }
 impl core::fmt::Debug for jvalue {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        let b = unsafe { self.b };
-        // For all except `jboolean` then any bitwise pattern is a valid value
-        // so even though we don't know which specific type the given `jvalue`
-        // represents we can effectively cast it to all possible types.
-        f.debug_struct("jvalue")
-            .field(
-                "z",
-                &if b == 0 {
-                    "false"
-                } else if b == 1 {
-                    "true"
-                } else {
-                    "invalid"
-                },
-            )
-            .field("b", unsafe { &self.b })
-            .field("c", unsafe { &self.c })
-            .field("s", unsafe { &self.s })
-            .field("i", unsafe { &self.i })
-            .field("j", unsafe { &self.j })
-            .field("f", unsafe { &self.f })
-            .field("d", unsafe { &self.d })
-            .field("l", unsafe { &self.l })
-            .finish()
+        // The union has no tag, and a narrow field can leave the rest of
+        // the storage uninitialized. Do not inspect the payload.
+        f.debug_struct("jvalue").finish_non_exhaustive()
     }
 }
 
